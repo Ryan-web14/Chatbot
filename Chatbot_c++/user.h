@@ -2,9 +2,10 @@
 #define __Chatbot__user__
 
 
-#include <string>
 #include <map>
 #include <regex>
+#include <stdexcept>
+#include <string>
 
 class User 
 {
@@ -15,7 +16,7 @@ std::string getFirstname() const;
 std::string getLastname() const;
 std::string getEmail() const; 
 int getAge() const;
-std::string getPreference(std::string& key) const;      
+std::string getPreference(const std::string& key) const;
 
 void setUsername(std::string& username);
 void setFirstname(std::string& firstname);

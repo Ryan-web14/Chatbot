@@ -1,12 +1,11 @@
 #ifndef __Intent__recognizer__
 #define __Intent__recognizer__
 
-#include <map>
-#include <vector>
 #include <algorithm>
-#include <string>
-#include "message.h"
 #include <regex>
+#include <string>
+
+#include "message.h"
 enum class Intent
 {
 Greeting,
@@ -20,16 +19,7 @@ Unknown
 class IntentRecognizer
 {
 public:
-Intent recognize(Message* message);
-
-
- private:
-
- std::map<Intent, std::vector<std::string>> _intentKeywords = 
-{
-{Intent::Greeting, {"hello", "hi", "hey", "howdy", "sup", "what's up"}},
-{Intent::Goodbye, {"goodbye", "bye", "see you", "later", "see you later"}}
-};
+  Intent recognize(const Message& message);
 };
 
 

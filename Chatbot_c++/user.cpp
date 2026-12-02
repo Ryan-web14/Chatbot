@@ -1,7 +1,5 @@
 #include "user.h"
 
-//#include <string>
-
 User::User(const std::string username, const std::string firstname, const std::string lastname, const std::string email, int age) :
   _username(username), _firstname(firstname), _lastname(lastname), _email(email), _age(age)
 {
@@ -32,9 +30,9 @@ std::string User::getEmail() const
   return _email;
 }
 
-std::string User::getPreference(std::string& key) const
+std::string User::getPreference(const std::string& key) const
 {
-  auto it = std::find(std::begin(_preferences), std::end(_preferences), key);
+  auto it = _preferences.find(key);
   if (it != std::end(_preferences))
   {
     return it->second;

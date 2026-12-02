@@ -1,8 +1,8 @@
 # C++ Rule-Based Chatbot
 
-A small conversational agent written in C++ from scratch, with no NLP library and no machine learning. Responses are produced by pattern matching over a set of declarative rules.
+A small console chatbot written in C++17 from scratch, with no NLP library and no machine learning. The user types a line, the program decides which of five intents it belongs to, and answers accordingly.
 
-The goal was to build the full loop myself (input handling, matching, response selection, conversation state) rather than to wrap an existing engine.
+This is a learning exercise. The point was to build the whole loop by hand rather than wrap an existing engine.
 
 ## How it works
 
@@ -10,85 +10,110 @@ The goal was to build the full loop myself (input handling, matching, response s
 user input
     │
     ▼
-normalization        lowercase, strip punctuation, collapse whitespace
+Message            text, timestamp and the User who sent it
     │
     ▼
-rule matching        keyword / pattern lookup over the rule set
+IntentRecognizer   lowercases the text, then matches it against
+    │              one regular expression per intent
+    ▼
+Intent             Greeting | Goodbye | AskWeather | AskTheTime | Unknown
     │
     ▼
-response selection   first match wins; random pick among variants
-    │
-    ▼
-fallback             default reply when no rule matches
+ChatBot::receive   switches on the intent and prints the reply
 ```
 
-There is no tokenizer, no parser, no intent classifier. The matching is deliberately simple and the architecture is the point: each stage is isolated so a more serious implementation can replace it without touching the rest.
+`IntentRecognizer` is the only place that inspects text. Replacing the regular expressions with a trained classifier would mean changing that one class and nothing else.
+
+## Classes
+
+| Class | Responsibility |
+|---|---|
+| `User` | Identity and preferences. Validates email addresses with a regular expression and refuses an invalid one. |
+| `Message` | One utterance: its text, the user who sent it, and the time it arrived. `FormatText` renders it as `[date] username: text`. |
+| `IntentRecognizer` | Maps a message to an `Intent`. |
+| `ChatBot` | Holds the recognizer and produces the reply. |
 
 ## Build
 
 ```bash
-g++ -std=c++17 -O2 -o chatbot src/*.cpp
-./chatbot
-```
-
-Or with CMake:
-
-```bash
-cmake -B build && cmake --build build
+cmake -S . -B build
+cmake --build build
 ./build/chatbot
 ```
 
-Requires a C++17 compiler. No external dependencies.
+Requires CMake 3.16 and a C++17 compiler. No external dependencies.
+
+Without CMake:
+
+```bash
+g++ -std=c++17 -O2 -I Chatbot_c++ Chatbot_c++/*.cpp -o chatbot
+```
+
+The repository also carries a Visual Studio solution, `Chatbot_c++.sln`.
 
 ## Usage
 
 ```
-$ ./chatbot
-> hello
-Hi. What can I do for you?
-> quit
+$ ./build/chatbot
+Chatbot. Say hello, ask for the weather or the time.
+Type bye to leave.
+
+guest> hello
+Hello, what can I do for you ?
+guest> what is the weather
+It is sunny today.
+guest> what time is it
+It is 14:34.
+guest> blah blah
+I did not understand that.
+guest> bye
+Goodbye, I hope I was useful.
 ```
 
-Type `quit` or `exit` to end the session.
+## Recognised intents
 
-## Adding rules
+| Intent | Triggered by | Reply |
+|---|---|---|
+| `Greeting` | hello, hi | a greeting |
+| `Goodbye` | bye, goodbye, quit | a farewell, then the program exits |
+| `AskWeather` | weather, temperature, forecast | a fixed sentence |
+| `AskTheTime` | time, clock, hour | the system clock, to the minute |
+| `Unknown` | anything else | a fallback line |
 
-Rules live in `data/rules.txt`, one per line:
-
-```
-keyword(s) | response | alternative response
-```
-
-Nothing is recompiled when the file changes. The rule set is read at startup.
+The weather answer is hard-coded. Nothing is queried.
 
 ## Project layout
 
 ```
-src/        source files
-include/    headers
-data/       rule definitions
+Chatbot_c++/
+  chatbot.{h,cpp}             reply dispatch
+  intent_recognizer.{h,cpp}   text to intent
+  message.{h,cpp}             one utterance
+  user.{h,cpp}                identity and preferences
+  main.cpp                    read-eval-print loop
 ```
 
 ## Limitations
 
-Worth stating plainly, since they are inherent to the approach and not bugs:
+Inherent to the approach rather than bugs:
 
-- No understanding of word order, negation, or context beyond the current turn
-- Synonyms must be listed explicitly in the rules
-- Response quality scales linearly with how many rules are written by hand
+- No understanding of word order, negation, or context beyond the current line
+- Synonyms must be written into the regular expressions by hand
 - A typo defeats the matcher entirely
+- `AskWeather` returns a constant, since there is no weather source
+- Conversation history is not kept; each line is handled in isolation
+- There is no test suite
 
 ## Possible extensions
 
-The codebase is structured so each of these can be added independently:
+Each can be added without touching the others:
 
-- **Fuzzy matching**: Levenshtein distance on tokens to tolerate typos
-- **Conversation state**: carry context across turns instead of treating each input in isolation
-- **Weighted rules**: score all matches and pick the best rather than the first
-- **Stemming**: reduce words to a common root so fewer rules cover more inputs
-- **Intent classification**: replace the matcher with a trained classifier, keeping the same interface
-- **Persistence**: log conversations to disk for later analysis
+- Fuzzy matching, so a typo no longer defeats the matcher
+- Conversation state carried across turns
+- Scoring every match and picking the best, rather than the first that fires
+- A real weather source behind `AskWeather`
+- Replacing the regular expressions with a trained classifier, keeping the `IntentRecognizer` interface
 
 ## License
 
-MIT
+MIT. See `LICENSE`.

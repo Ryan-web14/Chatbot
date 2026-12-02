@@ -1,11 +1,13 @@
 #include "message.h"
 
-
+Message::Message() :
+  timestamp(std::time(nullptr))
+{
+}
 
 Message::Message(std::shared_ptr<User> user, std::string text) :
-  _user(user), _text(text)
+  _text(text), timestamp(std::time(nullptr)), _user(user)
 {
-  timestamp = std::time(nullptr);
 }
 
 std::string Message::getText() const
@@ -35,8 +37,8 @@ void Message::setUser(std::shared_ptr<User> user)
 std::string Message::FormatText()
 {
   std::stringstream ss;
-  ss << "["<< std::put_time(std::localtime(&timestamp), " % Y - % m - % d % H: % M : % S")<<"]"
-  <<(_user? _user->getUsername() : "Unknown") << _text;
+  ss << "[" << std::put_time(std::localtime(&timestamp), "%Y-%m-%d %H:%M:%S") << "] "
+     << (_user ? _user->getUsername() : "Unknown") << ": " << _text;
 
  return ss.str();
 }

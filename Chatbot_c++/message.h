@@ -2,11 +2,13 @@
 #define __Chatbot__message__
 
 
-#include <string>
-#include "User.h"
-#include <iomanip>
 #include <ctime>
+#include <iomanip>
+#include <memory>
 #include <sstream>
+#include <string>
+
+#include "user.h"
 
 
 class Message

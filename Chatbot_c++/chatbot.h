@@ -10,10 +10,12 @@
 class ChatBot
 {
 public:
-void receive(Message* message);
+  // Repond au message et renvoie l'intention reconnue, pour que
+  // l'appelant sache quand la conversation se termine.
+  Intent receive(const Message& message);
 
 private:
-IntentRecognizer intentRecognizer;
+  IntentRecognizer intentRecognizer;
 };
 
 

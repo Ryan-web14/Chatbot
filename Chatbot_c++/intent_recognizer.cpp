@@ -1,11 +1,10 @@
 #include "intent_recognizer.h"
 
-Intent IntentRecognizer::recognize(Message* message)
+Intent IntentRecognizer::recognize(const Message& message)
 {
-  Message _message;
-  _message = *message ;
-  std::string text = _message.getText();
-  std::transform(std::begin(text), std::end(text),std::begin(text), ::tolower);
+  std::string text = message.getText();
+  std::transform(std::begin(text), std::end(text), std::begin(text),
+                 [](unsigned char c) { return std::tolower(c); });
   
   if (std::regex_search(text, std::regex("(hello|hi)")))
   {
@@ -22,23 +21,8 @@ Intent IntentRecognizer::recognize(Message* message)
   else if (std::regex_search(text, std::regex("(time|clock|hour)"))) {
     return Intent::AskTheTime;
   }
-  else 
+  else
   {
     return Intent::Unknown;
   }
-
-
-
-
-  /*for (auto& pair : _intentKeywords)
-  {
-    for (auto& keyword : pair.second)
-    {
-      if (text.find(keyword) != std::string::npos)
-      {
-        return pair.first;
-      }
-    }
-  }*/
-  return Intent::Unknown;
 }
